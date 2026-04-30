@@ -1,0 +1,37 @@
+{{- if .Values.client.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "demo-app.labels" . | nindent 4 }}
+    app: client
+spec:
+  replicas: {{ .Values.client.replicas }}
+  selector:
+    matchLabels:
+      app: client
+  template:
+    metadata:
+      labels:
+        {{- include "demo-app.labels" . | nindent 8 }}
+        app: client
+        tier: client
+    spec:
+      containers:
+        - name: curl
+          image: {{ .Values.client.image }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              endpoints="/ /api/get /api/uuid /api/headers /api/status/200 /api/delay/0"
+              while true; do
+                for ep in $endpoints; do
+                  curl -s -o /dev/null -w "%{http_code} %{url_effective}\n" \
+                    "http://frontend.{{ .Values.namespace }}.svc.cluster.local${ep}" || true
+                  sleep {{ .Values.client.intervalSeconds }}
+                done
+              done
+{{- end }}

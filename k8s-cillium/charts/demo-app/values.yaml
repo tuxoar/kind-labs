@@ -1,0 +1,28 @@
+namespace: demo
+
+frontend:
+  replicas: 2
+  image: nginx:1.27-alpine
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30080
+
+api:
+  replicas: 2
+  image: mccutchen/go-httpbin:v2.15.0
+  service:
+    type: ClusterIP
+    port: 8080
+
+client:
+  enabled: true
+  replicas: 2
+  image: curlimages/curl:8.10.1
+  intervalSeconds: 2
+
+apiClient:
+  enabled: true
+  replicas: 2
+  image: curlimages/curl:8.10.1
+  intervalSeconds: 2
